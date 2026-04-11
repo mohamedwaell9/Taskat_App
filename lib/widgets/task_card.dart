@@ -23,7 +23,7 @@ class task_card extends StatelessWidget {
         borderRadius: BorderRadius.circular(15.r),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(10),
+        padding:  EdgeInsets.all(10.w),
         child: Row(
           children: [
             Expanded(
@@ -38,7 +38,7 @@ class task_card extends StatelessWidget {
                     child: Row(
                       children: [
                       Icon(Icons.access_time,size: 15.sp,color: Appcolor.wite,),
-                      Gap(5),
+                      Gap(5.w),
                       Text(time,style: AppStyles.regular(color: Appcolor.wite),)
                     ],),
                   ),
@@ -52,7 +52,7 @@ class task_card extends StatelessWidget {
             Container(width: 1,height: double.maxFinite,
             decoration: BoxDecoration(color: Appcolor.wite),
             ),
-            Gap(5),
+            Gap(5.w),
             RotatedBox(quarterTurns: 3,
             child: Text("TODO",style: AppStyles.regular(color: Appcolor.wite),),
             )

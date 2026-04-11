@@ -44,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
+          padding: EdgeInsets.only(left: 20.w, right: 20.w, bottom: 20.h),
           child: Column(
             children: [
               ValueListenableBuilder(
@@ -64,9 +64,16 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: Appcolor.primaryColor,
                             ),
                           ),
-                          Text("Have A Nice Day", style: AppStyles.regular(color: Theme.of(context).brightness == Brightness.dark 
-           ? Colors.white 
-           : Colors.black,)),
+                          Text(
+                            "Have A Nice Day",
+                            style: AppStyles.regular(
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? Colors.white
+                                  : Colors.black,
+                            ),
+                          ),
                         ],
                       ),
                       Spacer(),
@@ -104,17 +111,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         DateFormat.yMMMMd().format(selectedDate),
-                        style: AppStyles.medium(color: Theme.of(context).brightness == Brightness.dark 
-           ? Colors.white 
-           : Colors.black,),
+                        style: AppStyles.medium(
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.white
+                              : Colors.black,
+                        ),
                       ),
                       Text(
                         selectedDate.day == DateTime.now().day
                             ? "Today"
                             : DateFormat('EEEE').format(selectedDate),
-                        style: AppStyles.medium(color: Theme.of(context).brightness == Brightness.dark 
-           ? Colors.white 
-           : Colors.black,),
+                        style: AppStyles.medium(
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.white
+                              : Colors.black,
+                        ),
                       ),
                     ],
                   ),
@@ -153,19 +164,21 @@ class _HomeScreenState extends State<HomeScreen> {
                         });
                       },
                       child: Container(
-                        width: 80,
-                        height: 100,
+                        width: 80.w,
+                        height: 100.h,
                         decoration: BoxDecoration(
-  color: isSelected
-      ? Appcolor.primaryColor
-      : (isDark ? Appcolor.darkColor : Appcolor.wite),
-  borderRadius: BorderRadius.circular(12.r),
-  border: Border.all(
-    color: isSelected
-        ? Appcolor.primaryColor
-        : (isDark ? Colors.grey[800]! : Appcolor.greyColor),
-  ),
-),
+                          color: isSelected
+                              ? Appcolor.primaryColor
+                              : (isDark ? Appcolor.darkColor : Appcolor.wite),
+                          borderRadius: BorderRadius.circular(12.r),
+                          border: Border.all(
+                            color: isSelected
+                                ? Appcolor.primaryColor
+                                : (isDark
+                                      ? Colors.grey[800]!
+                                      : Appcolor.greyColor),
+                          ),
+                        ),
                         child: Column(
                           children: [
                             Expanded(
@@ -175,8 +188,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 style: AppStyles.regular(
                                   color: isSelected
-      ? Appcolor.wite
-      : (isDark ? Colors.white : Colors.black),
+                                      ? Appcolor.wite
+                                      : (isDark ? Colors.white : Colors.black),
                                 ),
                               ),
                             ),
@@ -187,8 +200,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 style: AppStyles.title(
                                   color: isSelected
-      ? Appcolor.wite
-      : (isDark ? Colors.white : Colors.black),
+                                      ? Appcolor.wite
+                                      : (isDark ? Colors.white : Colors.black),
                                 ),
                               ),
                             ),
@@ -199,8 +212,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 style: AppStyles.regular(
                                   color: isSelected
-      ? Appcolor.wite 
-      : (isDark ? Colors.white : Colors.black),
+                                      ? Appcolor.wite
+                                      : (isDark ? Colors.white : Colors.black),
                                 ),
                               ),
                             ),
@@ -238,9 +251,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             SizedBox(height: 20.h),
                             Text(
                               "No tasks for this day!",
-                              style: AppStyles.medium(color: Theme.of(context).brightness == Brightness.dark 
-           ? Colors.white 
-           : Colors.black,),
+                              style: AppStyles.medium(
+                                color:
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? Colors.white
+                                    : Colors.black,
+                              ),
                             ),
                           ],
                         ),
@@ -265,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
 
                           secondaryBackground: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 20),
+                            padding: EdgeInsets.symmetric(horizontal: 20.w),
                             alignment: Alignment.centerRight,
                             decoration: BoxDecoration(
                               color: Colors.green,

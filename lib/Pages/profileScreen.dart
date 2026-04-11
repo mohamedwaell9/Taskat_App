@@ -5,8 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive/hive.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:taskat/Core/colors.dart';
-import 'package:taskat/Core/images.dart';
-import 'package:taskat/Core/textStyle.dart';
 import 'package:taskat/widgets/custom_text_feild.dart';
 import 'package:taskat/widgets/main_button.dart';
 

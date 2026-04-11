@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:taskat/Core/colors.dart';
-import 'package:taskat/Pages/home_screen.dart';
 import 'package:taskat/Pages/splash_screen.dart';
-import 'package:taskat/Pages/upload_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,6 +29,14 @@ class MainApp extends StatelessWidget {
           designSize: const Size(375, 812),
           builder: (_, child) {
             return MaterialApp(
+              builder: (context, child) {
+                return MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: TextScaler.noScaling),
+                  child: child!,
+                );
+              },
               debugShowCheckedModeBanner: false,
               themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
 
@@ -60,7 +66,6 @@ class MainApp extends StatelessWidget {
                   bodyLarge: TextStyle(color: Colors.white),
                   bodyMedium: TextStyle(color: Colors.white.withOpacity(0.7)),
                 ),
-                
               ),
 
               home: Splashscreen(),
