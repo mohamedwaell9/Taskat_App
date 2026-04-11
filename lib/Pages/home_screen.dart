@@ -1,14 +1,14 @@
 import 'dart:io';
 
-import 'package:date_picker_timeline/date_picker_timeline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:gap/gap.dart';
+import 'package:lottie/lottie.dart';
 import 'package:taskat/Core/colors.dart';
 import 'package:taskat/Core/images.dart';
 import 'package:taskat/Core/textStyle.dart';
 import 'package:intl/intl.dart';
 import 'package:taskat/Pages/addtask_screen.dart';
+import 'package:taskat/Pages/profileScreen.dart';
 import 'package:taskat/widgets/main_button.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:taskat/widgets/task_card.dart';
@@ -37,40 +37,63 @@ class _HomeScreenState extends State<HomeScreen> {
   DateTime selectedDate = DateTime.now();
   @override
   Widget build(BuildContext context) {
+    bool isDark = Theme.of(context).brightness == Brightness.dark;
     var box = Hive.box('taskBox');
     List tasks = box.values.toList();
     var userBox = Hive.box('userBox');
-    String name = userBox.get("name");
-    String image = userBox.get("image");
     return Scaffold(
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
           child: Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ValueListenableBuilder(
+                valueListenable: Hive.box('userBox').listenable(),
+                builder: (context, value, child) {
+                  String name = userBox.get("name");
+                  String image = userBox.get("image");
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Text(
-                        "Hello,$name",
-                        style: AppStyles.medium(color: Appcolor.primaryColor),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Hello,$name",
+                            style: AppStyles.medium(
+                              color: Appcolor.primaryColor,
+                            ),
+                          ),
+                          Text("Have A Nice Day", style: AppStyles.regular(color: Theme.of(context).brightness == Brightness.dark 
+           ? Colors.white 
+           : Colors.black,)),
+                        ],
                       ),
-                      Text("Have A Nice Day", style: AppStyles.regular()),
+                      Spacer(),
+                      CircleAvatar(
+                        backgroundColor: Appcolor.primaryColor,
+                        radius: 33.r,
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => Profilescreen(),
+                              ),
+                            );
+                          },
+                          child: CircleAvatar(
+                            backgroundImage: image.isNotEmpty
+                                ? FileImage(File(image))
+                                : const AssetImage(Appimages.emptyUser)
+                                      as ImageProvider,
+                            radius: 30.r,
+                          ),
+                        ),
+                      ),
                     ],
-                  ),
-                  Spacer(),
-                  CircleAvatar(
-                    backgroundColor: Appcolor.primaryColor,
-                    radius: 33.r,
-                    child: CircleAvatar(
-                      backgroundImage: FileImage(File(image)),
-                      radius: 30.r,
-                    ),
-                  ),
-                ],
+                  );
+                },
               ),
               SizedBox(height: 20.h),
               Row(
@@ -81,13 +104,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         DateFormat.yMMMMd().format(selectedDate),
-                        style: AppStyles.medium(),
+                        style: AppStyles.medium(color: Theme.of(context).brightness == Brightness.dark 
+           ? Colors.white 
+           : Colors.black,),
                       ),
                       Text(
                         selectedDate.day == DateTime.now().day
                             ? "Today"
                             : DateFormat('EEEE').format(selectedDate),
-                        style: AppStyles.medium(),
+                        style: AppStyles.medium(color: Theme.of(context).brightness == Brightness.dark 
+           ? Colors.white 
+           : Colors.black,),
                       ),
                     ],
                   ),
@@ -95,12 +122,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     title: "+ Add Task",
                     width: 150.w,
                     onPress: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => AddtaskScreen(),
-                          ),
-                        );
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddtaskScreen(),
+                        ),
+                      );
                     },
                   ),
                 ],
@@ -129,16 +156,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         width: 80,
                         height: 100,
                         decoration: BoxDecoration(
-                          color: isSelected
-                              ? Appcolor.primaryColor
-                              : Appcolor.wite,
-                          borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(
-                            color: isSelected
-                                ? Appcolor.primaryColor
-                                : Appcolor.greyColor,
-                          ),
-                        ),
+  color: isSelected
+      ? Appcolor.primaryColor
+      : (isDark ? Appcolor.darkColor : Appcolor.wite),
+  borderRadius: BorderRadius.circular(12.r),
+  border: Border.all(
+    color: isSelected
+        ? Appcolor.primaryColor
+        : (isDark ? Colors.grey[800]! : Appcolor.greyColor),
+  ),
+),
                         child: Column(
                           children: [
                             Expanded(
@@ -148,8 +175,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 style: AppStyles.regular(
                                   color: isSelected
-                                      ? Appcolor.wite
-                                      : Colors.black,
+      ? Appcolor.wite
+      : (isDark ? Colors.white : Colors.black),
                                 ),
                               ),
                             ),
@@ -160,8 +187,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 style: AppStyles.title(
                                   color: isSelected
-                                      ? Appcolor.wite
-                                      : Colors.black,
+      ? Appcolor.wite
+      : (isDark ? Colors.white : Colors.black),
                                 ),
                               ),
                             ),
@@ -172,8 +199,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 style: AppStyles.regular(
                                   color: isSelected
-                                      ? Appcolor.wite
-                                      : Colors.black,
+      ? Appcolor.wite 
+      : (isDark ? Colors.white : Colors.black),
                                 ),
                               ),
                             ),
@@ -189,56 +216,131 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               SizedBox(height: 20.h),
-              //task_card(color: Appcolor.primaryColor),
-              //task_card(color: Appcolor.pinkColor),
-              //task_card(color: Appcolor.orangeColor),
-              // جوه الـ Scaffold في صفحة الهوم
+
               Expanded(
                 child: ValueListenableBuilder(
                   valueListenable: Hive.box('taskBox').listenable(),
                   builder: (context, box, child) {
-                    // السطر السحري: بنحول التاريخ المختار لنص عشان نقارنه باللي متخزن
                     String formattedDate = DateFormat(
                       'yyyy-MM-dd',
                     ).format(selectedDate);
-                
-                    // تصفية التاسكات: هات بس اللي تاريخها زي التاريخ المختار في الشريط
+
                     var tasks = box.values.where((task) {
                       return task['date'] == formattedDate;
                     }).toList();
-                
-                    // لو مفيش تاسكات لليوم ده اعرض الصورة
-                    //if (tasks.isEmpty) {
-                    //  return Center(
-                    //    child: Column(
-                    //      mainAxisAlignment: MainAxisAlignment.center,
-                    //      children: [
-                    //        Image.asset(
-                    //          'assets/images/no_tasks.png',
-                    //          width: 200.w,
-                    //        ),
-                    //        SizedBox(height: 20.h),
-                    //        Text(
-                    //          "No tasks for this day!",
-                    //          style: AppStyles.medium(),
-                    //        ),
-                    //      ],
-                    //    ),
-                    //  );
-                    //}
-                
-                    // عرض التاسكات المفلترة
+
+                    if (tasks.isEmpty) {
+                      return Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Lottie.asset(Appimages.emptyTask, width: 200.w),
+                            SizedBox(height: 20.h),
+                            Text(
+                              "No tasks for this day!",
+                              style: AppStyles.medium(color: Theme.of(context).brightness == Brightness.dark 
+           ? Colors.white 
+           : Colors.black,),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
                     return ListView.builder(
                       itemCount: tasks.length,
                       itemBuilder: (context, index) {
                         var currentTask = tasks[index];
-                        return task_card(
-                          title: currentTask['title'],
-                          description: currentTask['description'],
-                          time:
-                              "${currentTask['startTime']} - ${currentTask['endTime']}",
-                          // بنبعت الـ index بتاع اللون عشان الـ TaskCard يلون نفسه
-                          color: _getTaskColor(currentTask['color']),
+                        return Dismissible(
+                          key: UniqueKey(),
+
+                          background: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 20),
+                            alignment: Alignment.centerLeft,
+                            decoration: BoxDecoration(
+                              color: Colors.red,
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                            child: Icon(Icons.delete, color: Colors.white),
+                          ),
+
+                          secondaryBackground: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 20),
+                            alignment: Alignment.centerRight,
+                            decoration: BoxDecoration(
+                              color: Colors.green,
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                            child: Icon(
+                              Icons.check_circle,
+                              color: Colors.white,
+                            ),
+                          ),
+
+                          onDismissed: (direction) async {
+                            var allTasksInBox = box.values.toList();
+                            var taskToOperate = tasks[index];
+                            int realIndexInBox = -1;
+                            for (int i = 0; i < allTasksInBox.length; i++) {
+                              if (allTasksInBox[i] == taskToOperate) {
+                                realIndexInBox = i;
+                                break;
+                              }
+                            }
+                            if (realIndexInBox != -1) {
+                              if (direction == DismissDirection.startToEnd) {
+                                await box.deleteAt(realIndexInBox);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    behavior: SnackBarBehavior.floating,
+                                    margin: EdgeInsets.all(10.r),
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius:
+                                          BorderRadiusGeometry.circular(10.r),
+                                    ),
+                                    backgroundColor: Colors.red,
+                                    content: Text(
+                                      "Task Deleted",
+                                      style: AppStyles.regular(
+                                        color: Appcolor.wite,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              } else {
+                                var taskData = box.getAt(realIndexInBox);
+                                taskData['isCompleted'] = true;
+                                await box.putAt(realIndexInBox, taskData);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    behavior: SnackBarBehavior.floating,
+                                    margin: EdgeInsets.all(10.r),
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius:
+                                          BorderRadiusGeometry.circular(10.r),
+                                    ),
+                                    backgroundColor: Colors.green,
+                                    content: Text(
+                                      "Task Completed",
+                                      style: AppStyles.regular(
+                                        color: Appcolor.wite,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+
+                          child: task_card(
+                            title: currentTask['title'],
+                            description: currentTask['description'],
+                            time:
+                                "${currentTask['startTime']} - ${currentTask['endTime']}",
+                            color: _getTaskColor(currentTask['color']),
+                          ),
                         );
                       },
                     );

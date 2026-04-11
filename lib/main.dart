@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:taskat/Core/colors.dart';
-import 'package:taskat/Core/textStyle.dart';
-import 'package:taskat/Pages/addtask_screen.dart';
 import 'package:taskat/Pages/home_screen.dart';
-import 'Pages/splash_screen.dart';
-import 'Pages/upload_screen.dart';
+import 'package:taskat/Pages/splash_screen.dart';
+import 'package:taskat/Pages/upload_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
+
   await Hive.openBox("userBox");
   await Hive.openBox("taskBox");
+  await Hive.openBox("modeBox");
+
   runApp(const MainApp());
 }
 
@@ -20,34 +21,66 @@ class MainApp extends StatelessWidget {
   const MainApp({super.key});
 
   @override
-Widget build(BuildContext context) {
-    return ScreenUtilInit(
-      designSize: const Size(375, 812),
-      minTextAdapt: true,
-      splitScreenMode: true,
-      builder: (_, child) {
-        return MaterialApp(
-          theme: ThemeData(
-            scaffoldBackgroundColor: Appcolor.wite,
-            appBarTheme: AppBarTheme(
-              backgroundColor: Appcolor.wite,
-              centerTitle: true,
-            ),
-            inputDecorationTheme: InputDecorationTheme(
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: Appcolor.primaryColor),
-                borderRadius: BorderRadius.circular(10.r),
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+      valueListenable: Hive.box('modeBox').listenable(),
+      builder: (context, box, child) {
+        bool isDarkMode = box.get('isDark', defaultValue: false);
+
+        return ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (_, child) {
+            return MaterialApp(
+              debugShowCheckedModeBanner: false,
+              themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
+
+              // --- Light Theme Configuration ---
+              theme: ThemeData(
+                brightness: Brightness.light,
+                scaffoldBackgroundColor: Appcolor.wite,
+                primaryColor: Appcolor.primaryColor,
+                appBarTheme: AppBarTheme(
+                  backgroundColor: Appcolor.wite,
+                  centerTitle: true,
+                ),
+                inputDecorationTheme: _buildInputTheme(),
               ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10.r),
-                borderSide: BorderSide(color: Appcolor.primaryColor),
-              )
-            )
-          ),
-          debugShowCheckedModeBanner: false,
-          home: HomeScreen(),
+
+              // --- Dark Theme Configuration ---
+              darkTheme: ThemeData(
+                brightness: Brightness.dark,
+                scaffoldBackgroundColor: const Color(0xff121212),
+                primaryColor: Appcolor.primaryColor,
+                appBarTheme: const AppBarTheme(
+                  backgroundColor: Color(0xff121212),
+                  centerTitle: true,
+                ),
+                inputDecorationTheme: _buildInputTheme(isDark: true),
+                textTheme: TextTheme(
+                  bodyLarge: TextStyle(color: Colors.white),
+                  bodyMedium: TextStyle(color: Colors.white.withOpacity(0.7)),
+                ),
+                
+              ),
+
+              home: Splashscreen(),
+            );
+          },
         );
       },
+    );
+  }
+
+  InputDecorationTheme _buildInputTheme({bool isDark = false}) {
+    return InputDecorationTheme(
+      enabledBorder: OutlineInputBorder(
+        borderSide: BorderSide(color: Appcolor.primaryColor),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: Appcolor.primaryColor),
+      ),
     );
   }
 }

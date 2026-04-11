@@ -22,21 +22,17 @@ class _SplashscreenState extends State<Splashscreen> {
     Future.delayed(Duration(seconds: 5), () {
       var box = Hive.box('userBox');
       bool isUploaded = box.get('name') != null;
-      if (isUploaded){
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) =>
-              const HomeScreen(),
-        ),
-      );}
-      else {Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) =>
-              const Uploadscreen(),
-        ),
-      );}
+      if (isUploaded) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const Uploadscreen()),
+        );
+      }
     });
   }
 
@@ -52,7 +48,14 @@ class _SplashscreenState extends State<Splashscreen> {
               height: 200.h,
               fit: BoxFit.contain,
             ),
-            Text("Taskati", style: AppStyles.medium()),
+            Text(
+              "Taskati",
+              style: AppStyles.medium(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? Colors.white
+                    : Colors.black,
+              ),
+            ),
             SizedBox(height: 20.h),
             Text(
               "It's Time To Get Organized",

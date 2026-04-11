@@ -15,6 +15,7 @@ class task_card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      margin: EdgeInsets.only(bottom: 10.h),
       width: double.infinity,
       height: 100.h,
       decoration: BoxDecoration(
