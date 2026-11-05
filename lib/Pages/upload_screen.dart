@@ -3,11 +3,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:taskat/Core/colors.dart';
-import 'package:taskat/Core/images.dart';
-import 'package:taskat/Core/textStyle.dart';
+import 'package:taskat/Core/constants/colors.dart';
+import 'package:taskat/Core/constants/images.dart';
+import 'package:taskat/Core/constants/textStyle.dart';
+import 'package:taskat/Core/functions/error_dialog.dart';
+import 'package:taskat/Core/services/local_helper.dart';
 import 'package:taskat/Pages/home_screen.dart';
-import 'package:taskat/widgets/error_dialog.dart';
 import 'package:taskat/widgets/main_button.dart';
 import 'package:taskat/widgets/custom_text_feild.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -31,9 +32,8 @@ class _UploadscreenState extends State<Uploadscreen> {
           TextButton(
             onPressed: () {
               if (path.isNotEmpty && nameController.text.isNotEmpty) {
-                var box = Hive.box('userBox');
-                box.put('name', nameController.text);
-                box.put('image', path);
+                LocalHelper.putUser(LocalHelper.kImage,path);
+                LocalHelper.putUser(LocalHelper.kName,nameController.text);
                 setState(() {
                   Navigator.pushReplacement(
                     context,

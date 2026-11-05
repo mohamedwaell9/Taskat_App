@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive/hive.dart';
 import 'package:intl/intl.dart';
-import 'package:taskat/Core/colors.dart';
-import 'package:taskat/Core/textStyle.dart';
+import 'package:taskat/Core/constants/colors.dart';
+import 'package:taskat/Core/constants/textStyle.dart';
+import 'package:taskat/Core/functions/error_dialog.dart';
+import 'package:taskat/Core/models/task_model.dart';
+import 'package:taskat/Core/services/local_helper.dart';
+import 'package:taskat/Pages/home_screen.dart';
 import 'package:taskat/widgets/custom_text_feild.dart';
-import 'package:taskat/widgets/error_dialog.dart';
 import 'package:taskat/widgets/main_button.dart';
 import 'package:taskat/widgets/TaskColorPicker.dart';
 import 'package:taskat/widgets/CustomPickerField.dart';
@@ -27,87 +30,157 @@ class _AddtaskScreenState extends State<AddtaskScreen> {
 
   @override
   Widget build(BuildContext context) {
+    var formKey = GlobalKey<FormState>();
+    int id = DateTime.now().millisecondsSinceEpoch;
     return Scaffold(
       appBar: _buildAppBar(context),
       body: Padding(
         padding: EdgeInsets.all(20.w),
         child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // --- Task Title Input ---
-              _buildLabel("Title"),
-              CustomTextFeild(controller: titleController, hint: "Enter title"),
-              SizedBox(height: 10.h),
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // --- Task Title Input ---
 
-              // --- Task Description Input ---
-              _buildLabel("Description"),
-              CustomTextFeild(
-                maxLines: 3,
-                controller: descController,
-                hint: "Enter description",
-              ),
-              SizedBox(height: 10.h),
+                _buildLabel("Title"),
+                CustomTextFeild(
+                  controller: titleController,
+                  hint: "Enter title",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Please enter task title";
+                    } else {
+                      return null;
+                    }
+                  },
+                ),
+                SizedBox(height: 10.h),
 
-              // --- Task Date Picker (Custom Widget Used Here) ---
-              _buildLabel("Date"),
-              CustomPickerField(
-                controller: dateController,
-                hint: "Select Date",
-                icon: Icons.calendar_month_outlined,
-                onTap: () => _showDatePicker(),
-              ),
-              SizedBox(height: 10.h),
+                // --- Task Description Input ---
+                _buildLabel("Description"),
+                CustomTextFeild(
+                  maxLines: 3,
+                  controller: descController,
+                  hint: "Enter description",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Please enter task description";
+                    } else {
+                      return null;
+                    }
+                  },
+                ),
+                SizedBox(height: 10.h),
 
-              // --- Task Time Pickers (Custom Widget Used Here) ---
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildLabel("Start Time"),
-                        CustomPickerField(
-                          controller: startTimeController,
-                          hint: "09:00 AM",
-                          icon: Icons.access_time,
-                          onTap: () => _showTimePicker(startTimeController),
-                        ),
-                      ],
+                // --- Task Date Picker (Custom Widget Used Here) ---
+                _buildLabel("Date"),
+                CustomPickerField(
+                  controller: dateController,
+                  hint: "Select Date",
+                  icon: Icons.calendar_month_outlined,
+                  onTap: () => _showDatePicker(),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Please enter task date";
+                    } else {
+                      return null;
+                    }
+                  },
+                ),
+                SizedBox(height: 10.h),
+
+                // --- Task Time Pickers (Custom Widget Used Here) ---
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildLabel("Start Time"),
+                          CustomPickerField(
+                            controller: startTimeController,
+                            hint: "09:00 AM",
+                            icon: Icons.access_time,
+                            onTap: () => _showTimePicker(startTimeController),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return "Please enter task start time";
+                              } else {
+                                return null;
+                              }
+                            },
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  SizedBox(width: 10.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildLabel("End Time"),
-                        CustomPickerField(
-                          controller: endTimeController,
-                          hint: "10:00 PM",
-                          icon: Icons.access_time,
-                          onTap: () => _showTimePicker(endTimeController),
-                        ),
-                      ],
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildLabel("End Time"),
+                          CustomPickerField(
+                            controller: endTimeController,
+                            hint: "10:00 PM",
+                            icon: Icons.access_time,
+                            onTap: () => _showTimePicker(endTimeController),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return "Please enter task end time";
+                              } else {
+                                return null;
+                              }
+                            },
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 15.h),
+                  ],
+                ),
+                SizedBox(height: 15.h),
 
-              // --- Task Color Selection (Custom Widget Used Here) ---
-              _buildLabel("Color"),
-              TaskColorPicker(
-                selectedColor: selectedColor,
-                onColorSelected: (index) {
-                  setState(() => selectedColor = index);
-                },
-              ),
-            ],
+                // --- Task Color Selection (Custom Widget Used Here) ---
+                _buildLabel("Color"),
+                TaskColorPicker(
+                  selectedColor: selectedColor,
+                  onColorSelected: (index) {
+                    setState(() => selectedColor = index);
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
-      bottomNavigationBar: _buildCreateButton(),
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.all(20.w),
+        child: main_button(
+          width: double.infinity,
+          title: "Create Task",
+          onPress: () async {
+            if (formKey.currentState!.validate()) {
+              await LocalHelper.putTask(
+                id.toString(),
+                TaskModel(
+                  title: titleController.text,
+                  description: descController.text,
+                  date: dateController.text,
+                  startTime: startTimeController.text,
+                  endTime: endTimeController.text,
+                  color: selectedColor,
+                  isCompleted: false,
+                ),
+              );
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => HomeScreen(),)
+              );
+            }
+          },
+        ),
+      ),
     );
   }
 
@@ -146,18 +219,6 @@ class _AddtaskScreenState extends State<AddtaskScreen> {
     );
   }
 
-  // Reusable Create Task Button
-  Widget _buildCreateButton() {
-    return Padding(
-      padding: EdgeInsets.all(20.w),
-      child: main_button(
-        width: double.infinity,
-        title: "Create Task",
-        onPress: () => _validateAndSaveTask(),
-      ),
-    );
-  }
-
   // ---------------------------------------------------------------------------
   // Functional Logic (Methods)
   // ---------------------------------------------------------------------------
@@ -187,31 +248,6 @@ class _AddtaskScreenState extends State<AddtaskScreen> {
       setState(() {
         controller.text = pickedTime.format(context);
       });
-    }
-  }
-
-  // Form Validation and Database Persistence (Hive)
-  void _validateAndSaveTask() {
-    if (titleController.text.isEmpty) {
-      errorDialog(context, "Please enter task title");
-    } else if (descController.text.isEmpty) {
-      errorDialog(context, "Please enter task description");
-    } else if (dateController.text.isEmpty) {
-      errorDialog(context, "Please select task date");
-    } else if (startTimeController.text.isEmpty ||
-        endTimeController.text.isEmpty) {
-      errorDialog(context, "Please select start and end time");
-    } else {
-      Hive.box('taskBox').add({
-        'title': titleController.text,
-        'description': descController.text,
-        'date': dateController.text,
-        'startTime': startTimeController.text,
-        'endTime': endTimeController.text,
-        'color': selectedColor,
-        'isCompleted': false,
-      });
-      Navigator.pop(context);
     }
   }
 }

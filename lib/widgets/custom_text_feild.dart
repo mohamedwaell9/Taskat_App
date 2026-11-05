@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:taskat/Core/colors.dart';
+import 'package:taskat/Core/constants/colors.dart';
 
 class CustomTextFeild extends StatelessWidget {
   const CustomTextFeild({

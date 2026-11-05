@@ -3,10 +3,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
-import 'package:taskat/Core/colors.dart';
-import 'package:taskat/Core/images.dart';
-import 'package:taskat/Core/textStyle.dart';
 import 'package:intl/intl.dart';
+import 'package:taskat/Core/constants/colors.dart';
+import 'package:taskat/Core/constants/images.dart';
+import 'package:taskat/Core/constants/textStyle.dart';
+import 'package:taskat/Core/services/local_helper.dart';
 import 'package:taskat/Pages/addtask_screen.dart';
 import 'package:taskat/Pages/profileScreen.dart';
 import 'package:taskat/widgets/main_button.dart';
@@ -20,27 +21,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  Color _getTaskColor(int index) {
-    switch (index) {
-      case 0:
-        return Appcolor.primaryColor;
-      case 1:
-        return Appcolor.orangeColor;
-      case 2:
-        return Appcolor.pinkColor;
-      default:
-        return Appcolor.primaryColor;
-    }
-  }
-
-  DateTime currentDate = DateTime.now();
   DateTime selectedDate = DateTime.now();
   @override
   Widget build(BuildContext context) {
     bool isDark = Theme.of(context).brightness == Brightness.dark;
-    var box = Hive.box('taskBox');
-    List tasks = box.values.toList();
-    var userBox = Hive.box('userBox');
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -48,10 +32,10 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             children: [
               ValueListenableBuilder(
-                valueListenable: Hive.box('userBox').listenable(),
+                valueListenable: LocalHelper.userBox.listenable(),
                 builder: (context, value, child) {
-                  String name = userBox.get("name");
-                  String image = userBox.get("image");
+                  String name = LocalHelper.getUser(LocalHelper.kName);
+                  String image = LocalHelper.getUser(LocalHelper.kImage);
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
@@ -118,7 +102,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       Text(
-                        selectedDate.day == DateTime.now().day
+                        selectedDate.year == DateTime.now().year &&
+                                selectedDate.month == DateTime.now().month &&
+                                selectedDate.day == DateTime.now().day
                             ? "Today"
                             : DateFormat('EEEE').format(selectedDate),
                         style: AppStyles.medium(
@@ -232,15 +218,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
               Expanded(
                 child: ValueListenableBuilder(
-                  valueListenable: Hive.box('taskBox').listenable(),
-                  builder: (context, box, child) {
-                    String formattedDate = DateFormat(
+                  valueListenable: LocalHelper.taskBox.listenable(),
+                  builder: (context, _, child) {
+                    final formattedDate = DateFormat(
                       'yyyy-MM-dd',
                     ).format(selectedDate);
-
-                    var tasks = box.values.where((task) {
-                      return task['date'] == formattedDate;
-                    }).toList();
+                    final tasks = LocalHelper.getTasksForDate(formattedDate);
 
                     if (tasks.isEmpty) {
                       return Center(
@@ -267,9 +250,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     return ListView.builder(
                       itemCount: tasks.length,
                       itemBuilder: (context, index) {
-                        var currentTask = tasks[index];
+                        final taskEntry = tasks[index];
+                        final currentTask = taskEntry.value;
                         return Dismissible(
-                          key: UniqueKey(),
+                          key: ValueKey(taskEntry.key),
 
                           background: Container(
                             padding: EdgeInsets.symmetric(horizontal: 20),
@@ -295,18 +279,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
 
                           onDismissed: (direction) async {
-                            var allTasksInBox = box.values.toList();
-                            var taskToOperate = tasks[index];
-                            int realIndexInBox = -1;
-                            for (int i = 0; i < allTasksInBox.length; i++) {
-                              if (allTasksInBox[i] == taskToOperate) {
-                                realIndexInBox = i;
-                                break;
-                              }
-                            }
-                            if (realIndexInBox != -1) {
-                              if (direction == DismissDirection.startToEnd) {
-                                await box.deleteAt(realIndexInBox);
+                            if (direction == DismissDirection.startToEnd) {
+                              await LocalHelper.deleteTask(taskEntry.key);
+                              if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     behavior: SnackBarBehavior.floating,
@@ -325,10 +300,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                   ),
                                 );
-                              } else {
-                                var taskData = box.getAt(realIndexInBox);
-                                taskData['isCompleted'] = true;
-                                await box.putAt(realIndexInBox, taskData);
+                              }
+                            } else {
+                              currentTask.isCompleted = true;
+                              await LocalHelper.updateTask(
+                                taskEntry.key,
+                                currentTask,
+                              );
+                              if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     behavior: SnackBarBehavior.floating,
@@ -352,11 +331,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           },
 
                           child: task_card(
-                            title: currentTask['title'],
-                            description: currentTask['description'],
-                            time:
-                                "${currentTask['startTime']} - ${currentTask['endTime']}",
-                            color: _getTaskColor(currentTask['color']),
+                            model: currentTask,
                           ),
                         );
                       },

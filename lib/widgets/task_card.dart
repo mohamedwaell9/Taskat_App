@@ -1,17 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
-import 'package:taskat/Core/colors.dart';
-import 'package:taskat/Core/textStyle.dart';
+import 'package:taskat/Core/constants/colors.dart';
+import 'package:taskat/Core/constants/textStyle.dart';
+import 'package:taskat/Core/models/task_model.dart';
+
 
 class task_card extends StatelessWidget {
   const task_card({
-    super.key, required this.color, required this.title, required this.description, required this.time, 
+    super.key, required this.model,  
   });
-  final Color color;
-  final String title;
-  final String description;
-  final String time;
+  final TaskModel model;
+
+  Color _getTaskColor(int? index) {
+    switch (index) {
+      case 1:
+        return Appcolor.orangeColor;
+      case 2:
+        return Appcolor.pinkColor;
+      default:
+        return Appcolor.primaryColor;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -19,7 +30,7 @@ class task_card extends StatelessWidget {
       width: double.infinity,
       height: 100.h,
       decoration: BoxDecoration(
-        color: color,
+        color: _getTaskColor(model.color),
         borderRadius: BorderRadius.circular(15.r),
       ),
       child: Padding(
@@ -31,7 +42,7 @@ class task_card extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    model.title.toString(),
                     style: AppStyles.semi(color: Appcolor.wite),
                   ),
                   Expanded(
@@ -39,11 +50,11 @@ class task_card extends StatelessWidget {
                       children: [
                       Icon(Icons.access_time,size: 15.sp,color: Appcolor.wite,),
                       Gap(5.w),
-                      Text(time,style: AppStyles.regular(color: Appcolor.wite),)
+                      Text("${model.startTime} : ${model.endTime}",style: AppStyles.regular(color: Appcolor.wite),)
                     ],),
                   ),
                   Text(
-                    description,
+                    model.description.toString(),
                     style: AppStyles.regular(color: Appcolor.wite),
                   ),
                 ],
@@ -54,7 +65,10 @@ class task_card extends StatelessWidget {
             ),
             Gap(5.w),
             RotatedBox(quarterTurns: 3,
-            child: Text("TODO",style: AppStyles.regular(color: Appcolor.wite),),
+            child: Text(
+              model.isCompleted == true ? "DONE" : "TODO",
+              style: AppStyles.regular(color: Appcolor.wite),
+            ),
             )
           ],
         ),

@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:taskat/Core/colors.dart';
+import 'package:taskat/Core/constants/colors.dart';
+import 'package:taskat/Core/services/local_helper.dart';
 import 'package:taskat/Pages/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
+  await LocalHelper.init();
 
-  await Hive.openBox("userBox");
-  await Hive.openBox("taskBox");
-  await Hive.openBox("modeBox");
 
   runApp(const MainApp());
 }
@@ -21,10 +20,12 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-      valueListenable: Hive.box('modeBox').listenable(),
-      builder: (context, box, child) {
-        bool isDarkMode = box.get('isDark', defaultValue: false);
-
+      valueListenable: LocalHelper.userBox.listenable(
+        keys: [LocalHelper.kMode],
+      ),
+      builder: (context, userBox, child) {
+        final isDarkMode =
+            userBox.get(LocalHelper.kMode, defaultValue: false) as bool;
         return ScreenUtilInit(
           designSize: const Size(375, 812),
           builder: (_, child) {

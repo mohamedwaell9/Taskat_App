@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive/hive.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:taskat/Core/colors.dart';
+import 'package:taskat/Core/constants/colors.dart';
+import 'package:taskat/Core/services/local_helper.dart';
 import 'package:taskat/widgets/custom_text_feild.dart';
 import 'package:taskat/widgets/main_button.dart';
 
@@ -35,12 +36,20 @@ class _ProfilescreenState extends State<Profilescreen> {
         ),
         actions: [
           IconButton(
-            onPressed: () {
-              var modeBox = Hive.box('modeBox');
-              bool currentMode = modeBox.get('isDark', defaultValue: false);
-              modeBox.put('isDark', !currentMode);
+            onPressed: () async {
+              final currentMode =
+                  LocalHelper.getUser(LocalHelper.kMode) as bool? ?? false;
+              await LocalHelper.putUser(LocalHelper.kMode, !currentMode);
             },
-            icon: Icon(Icons.sunny, color: Appcolor.primaryColor),
+            tooltip: Theme.of(context).brightness == Brightness.dark
+                ? "Switch to light theme"
+                : "Switch to dark theme",
+            icon: Icon(
+              Theme.of(context).brightness == Brightness.dark
+                  ? Icons.light_mode
+                  : Icons.dark_mode,
+              color: Appcolor.primaryColor,
+            ),
           ),
         ],
       ),
@@ -166,8 +175,8 @@ class _ProfilescreenState extends State<Profilescreen> {
                                       onPress: () {
                                         if (nameController.text.isNotEmpty) {
                                           setState(() {
-                                            userBox.put(
-                                              'name',
+                                            LocalHelper.putUser(
+                                              LocalHelper.kName,
                                               nameController.text,
                                             );
                                           });
@@ -205,8 +214,7 @@ class _ProfilescreenState extends State<Profilescreen> {
     );
 
     if (file != null) {
-      var userBox = Hive.box('userBox');
-      userBox.put('image', file.path);
+      LocalHelper.putUser(LocalHelper.kImage, file.path);
 
       setState(() {
         path = file.path;

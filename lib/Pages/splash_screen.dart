@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:taskat/Core/colors.dart';
-import 'package:taskat/Core/textStyle.dart';
-import 'package:taskat/Core/images.dart';
 import 'package:lottie/lottie.dart';
+import 'package:taskat/Core/constants/colors.dart';
+import 'package:taskat/Core/constants/images.dart';
+import 'package:taskat/Core/constants/textStyle.dart';
 import 'package:taskat/Pages/home_screen.dart';
 import 'package:taskat/Pages/upload_screen.dart';
 import 'package:hive_flutter/hive_flutter.dart';
